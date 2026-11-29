@@ -1,5 +1,5 @@
 import $ from "jquery";
-import Base from "@patternslib/patternslib/src/core/base";
+import { BasePattern } from "@patternslib/patternslib/src/core/basepattern";
 import events from "@patternslib/patternslib/src/core/events";
 import Parser from "@patternslib/patternslib/src/core/parser";
 import registry from "@patternslib/patternslib/src/core/registry";
@@ -11,28 +11,39 @@ parser.add_argument("id");
 parser.add_argument("contents");
 parser.add_argument("patterns");
 
-export default Base.extend({
-    name: "shopping-cart",
-    trigger: ".pat-shopping-cart",
-    storage: store.local("pat-shopping-cart"),
+class Pattern extends BasePattern {
+    static name = "shopping-cart";
+    static trigger = ".pat-shopping-cart";
+    static parser = parser;
 
-    init: function ($el, opts) {
-        var options = parser.parse($el, opts);
+    storage = store.local("pat-shopping-cart");
+
+    init() {
+        const $el = (this.$el = $(this.el));
+        const options = this.options;
         if ($el.attr("type") == "checkbox") {
-            $el.bind(
+            events.add_event_listener(
+                this.el,
                 "change",
-                $.proxy(function () {
+                "pat-shopping-cart--change",
+                () => {
                     if ("id" in options) {
-                        if (this.isAddedToCart(options)) {
+                        // Follow the checked state of the checkbox.
+                        const is_added = this.isAddedToCart(options);
+                        if (this.el.checked && !is_added) {
+                            this.addToCart($el, options);
+                        } else if (!this.el.checked && is_added) {
                             this.removeFromCart($el, options);
-                        } else this.addToCart($el, options);
+                        }
                     }
-                }, this)
+                },
             );
         } else {
-            $el.bind(
+            events.add_event_listener(
+                this.el,
                 "click",
-                $.proxy(function () {
+                "pat-shopping-cart--click",
+                () => {
                     if ("action" in options) {
                         if (options.action == "empty") {
                             this.emptyCart();
@@ -42,7 +53,7 @@ export default Base.extend({
                             this.removeFromCart($el, options);
                         } else this.addToCart($el, options);
                     }
-                }, this)
+                },
             );
         }
 
@@ -58,18 +69,21 @@ export default Base.extend({
             $el.addClass("in-cart");
             if ($el.attr("type") == "checkbox") {
                 $el.attr("checked", "checked");
-                $el.parentsUntil("lable").each(function (index, elem) {
-                    $(elem).removeClass("unchecked").addClass("checked");
-                });
+                $el.closest("label").removeClass("unchecked").addClass("checked");
             }
         }
         if ("contents" in options && options.contents.toLowerCase() == "keep") {
             options.keep = true;
         } else options.keep = false;
         if (!("patterns" in options)) options.patterns = "";
-    },
+    }
 
-    addToCart: function ($el, options) {
+    destroy() {
+        events.remove_event_listener(this.el, "pat-shopping-cart--*");
+        super.destroy();
+    }
+
+    addToCart($el, options) {
         var cart = this.storage.get("cart");
         if (cart === null) {
             this.storage.set("cart", [options.id]);
@@ -82,33 +96,38 @@ export default Base.extend({
             this.storage.set("cart", cart);
         }
         $el.addClass("in-cart");
-    },
+    }
 
-    removeFromCart: function ($el, options) {
-        var cart = this.storage.get("cart");
+    removeFromCart($el, options) {
+        const cart = this.storage.get("cart");
         $el.removeClass("in-cart");
+        const index = cart?.indexOf(options.id) ?? -1;
+        if (index === -1) {
+            // Not in the cart.
+            return;
+        }
         if (cart.length === 1) {
             this.emptyCart();
         } else {
-            var itemIndex = cart.indexOf(options.id);
-            cart.splice(itemIndex, 1);
+            cart.splice(index, 1);
             this.storage.set("cart", cart);
         }
-    },
+    }
 
-    isAddedToCart: function (options) {
+    isAddedToCart(options) {
         var cart = this.storage.get("cart");
         if (cart === null) {
             return false;
         } else if (cart.indexOf(options.id) > -1) {
             return true;
         } else return false;
-    },
+    }
 
-    emptyCart: function () {
+    emptyCart() {
         $(".pat-shopping-cart.has-items").each(function () {
             $(this).removeClass("has-items");
             $(this).addClass("is-empty");
+            $(this).attr("disabled", "disabled");
         });
         var cartItems = $(".pat-shopping-cart.in-cart");
         for (var i = 0; i < cartItems.length; i++) {
@@ -116,18 +135,19 @@ export default Base.extend({
             var opts = parser.parse(item, item.data());
             this.removeFromCart(item, opts);
             if (item.attr("type") == "checkbox") {
-                item.prop("checked", false).trigger("change");
+                item.prop("checked", false);
+                item[0].dispatchEvent(events.change_event());
             }
         }
 
         this.storage.remove("cart");
-    },
+    }
 
-    cartIsEmpty: function () {
+    cartIsEmpty() {
         return this.storage.get("cart") === null;
-    },
+    }
 
-    processCart: function ($el, options) {
+    processCart($el, options) {
         var cart = this.storage.get("cart");
         var patternsList = options.patterns.split(" ");
         var patternsDataStr = "";
@@ -152,5 +172,9 @@ export default Base.extend({
         registry.scan($form);
         $("body").append($form);
         $form[0].dispatchEvent(events.submit_event());
-    },
-});
+    }
+}
+
+registry.register(Pattern);
+export default Pattern;
+export { Pattern };

@@ -202,6 +202,75 @@ describe("pat-shopping-cart", () => {
         expect(checkbox.classList.contains("in-cart")).toBe(true);
     });
 
+    it("sets the checked class on the label of checkboxes in the cart", async () => {
+        window.localStorage.setItem("pat-shopping-cart:cart", JSON.stringify(["one"]));
+        document.body.innerHTML = `
+            <div class="wrapper">
+              <label class="unchecked">
+                <input type="checkbox" class="pat-shopping-cart" data-pat-shopping-cart="id: one" />
+              </label>
+            </div>
+        `;
+        await init_all();
+
+        const label = document.querySelector("label");
+        expect(label.classList.contains("checked")).toBe(true);
+        expect(label.classList.contains("unchecked")).toBe(false);
+        // Only the label, not every ancestor.
+        expect(document.querySelector(".wrapper").classList.contains("checked")).toBe(
+            false,
+        );
+        expect(document.body.classList.contains("checked")).toBe(false);
+    });
+
+    it("disables the action buttons again after emptying the cart", async () => {
+        document.body.innerHTML = `
+            <a class="pat-shopping-cart" data-pat-shopping-cart="id: one">1</a>
+            <button class="pat-shopping-cart" data-pat-shopping-cart="action: /download-zip">
+              Download
+            </button>
+            <button class="pat-shopping-cart empty" data-pat-shopping-cart="action: empty">
+              Empty cart
+            </button>
+        `;
+        await init_all();
+
+        const download = document.querySelector("button");
+        expect(download.hasAttribute("disabled")).toBe(true);
+
+        document.querySelector("a").click();
+        expect(download.hasAttribute("disabled")).toBe(false);
+
+        document.querySelector("button.empty").click();
+        expect(download.hasAttribute("disabled")).toBe(true);
+        expect(download.classList.contains("is-empty")).toBe(true);
+    });
+
+    it("does not remove other items when removing an item which is not in the cart", async () => {
+        document.body.innerHTML = `
+            <a class="pat-shopping-cart" data-pat-shopping-cart="id: one">1</a>
+            <a class="pat-shopping-cart" data-pat-shopping-cart="id: two">2</a>
+            <a class="pat-shopping-cart" data-pat-shopping-cart="id: three">3</a>
+        `;
+        const instances = await init_all();
+        const items = document.querySelectorAll("a");
+
+        items[0].click();
+        items[1].click();
+        instances[2].removeFromCart(instances[2].$el, { id: "three" });
+
+        expect(
+            JSON.parse(window.localStorage.getItem("pat-shopping-cart:cart")),
+        ).toEqual(["one", "two"]);
+
+        // Also with only one item in the cart, which must not be emptied.
+        items[1].click();
+        instances[2].removeFromCart(instances[2].$el, { id: "three" });
+        expect(
+            JSON.parse(window.localStorage.getItem("pat-shopping-cart:cart")),
+        ).toEqual(["one"]);
+    });
+
     it("processes the cart", async () => {
         document.body.innerHTML = `
             <a class="pat-shopping-cart" data-pat-shopping-cart="id: one">1</a>

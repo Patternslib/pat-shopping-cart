@@ -69,9 +69,7 @@ class Pattern extends BasePattern {
             $el.addClass("in-cart");
             if ($el.attr("type") == "checkbox") {
                 $el.attr("checked", "checked");
-                $el.parentsUntil("lable").each(function (index, elem) {
-                    $(elem).removeClass("unchecked").addClass("checked");
-                });
+                $el.closest("label").removeClass("unchecked").addClass("checked");
             }
         }
         if ("contents" in options && options.contents.toLowerCase() == "keep") {
@@ -101,13 +99,17 @@ class Pattern extends BasePattern {
     }
 
     removeFromCart($el, options) {
-        var cart = this.storage.get("cart");
+        const cart = this.storage.get("cart");
         $el.removeClass("in-cart");
+        const index = cart?.indexOf(options.id) ?? -1;
+        if (index === -1) {
+            // Not in the cart.
+            return;
+        }
         if (cart.length === 1) {
             this.emptyCart();
         } else {
-            var itemIndex = cart.indexOf(options.id);
-            cart.splice(itemIndex, 1);
+            cart.splice(index, 1);
             this.storage.set("cart", cart);
         }
     }
@@ -125,6 +127,7 @@ class Pattern extends BasePattern {
         $(".pat-shopping-cart.has-items").each(function () {
             $(this).removeClass("has-items");
             $(this).addClass("is-empty");
+            $(this).attr("disabled", "disabled");
         });
         var cartItems = $(".pat-shopping-cart.in-cart");
         for (var i = 0; i < cartItems.length; i++) {

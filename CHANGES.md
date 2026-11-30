@@ -8,13 +8,13 @@
 
     pat-shopping-cart is now based on BasePattern:
 
-    - The click and change listeners are registered via the Patternslib event
+  - The click and change listeners are registered via the Patternslib event
       registry and removed when the pattern is destroyed.
 
-    - Emptying the cart now dispatches a native change event on the unchecked
+  - Emptying the cart now dispatches a native change event on the unchecked
       checkboxes, so native event listeners are notified too.
 
-    - Add tests.
+  - Add tests.
 
     Fix checkbox handling: the change handler now follows the checked state of
     the checkbox instead of toggling the cart state. Before, emptying the cart
@@ -29,22 +29,18 @@
 
     Ref: Patternslib ADR 0009
 
-    Assisted-by: Claude Opus 5.5
-
 ### Bug Fixes
 
 - **pat-shopping-cart:** Fix label state, disabled actions and removing unknown items. ([ddc535d](https://github.com/patternslib/pat-shopping-cart/commit/ddc535d48cd5c1a2f6e6d86efe84afac5cdf495e))
 
-    - Set the checked class only on the label of a checkbox which is in the
+  - Set the checked class only on the label of a checkbox which is in the
       cart. Before, a typo ("lable") set it on every ancestor up to <html>.
 
-    - Disable the action buttons again after emptying the cart, as they are
+  - Disable the action buttons again after emptying the cart, as they are
       disabled on initialization with an empty cart.
 
-    - Removing an item which is not in the cart does nothing. Before, it removed
+  - Removing an item which is not in the cart does nothing. Before, it removed
       the last item from the cart, or emptied the cart if it contained one item.
-
-    Assisted-by: Claude Opus 5.5
 
 ### Maintenance
 

@@ -4,7 +4,7 @@
     "description": "A pattern for adding items to a cart, and performing an action on them",
     "license": "MIT",
     "main": "./src/pat-shopping-cart.js",
-    "packageManager": "pnpm@12.16.1",
+    "packageManager": "pnpm@12.23.0",
     "dependencies": {
         "@patternslib/patternslib": "^9.11.1"
     },

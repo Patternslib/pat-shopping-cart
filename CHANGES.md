@@ -1,5 +1,58 @@
 # Changelog
 
+## [4.0.0](https://github.com/patternslib/pat-shopping-cart/compare/3.0.1...4.0.0) (2026-11-30)
+
+### Breaking Changes
+
+- **pat-shopping-cart:** Migrate to a class based pattern. ([ca22383](https://github.com/patternslib/pat-shopping-cart/commit/ca22383e43f13fcf0daf58e21243cbbb9eb36aea))
+
+    pat-shopping-cart is now based on BasePattern:
+
+    - The click and change listeners are registered via the Patternslib event
+      registry and removed when the pattern is destroyed.
+
+    - Emptying the cart now dispatches a native change event on the unchecked
+      checkboxes, so native event listeners are notified too.
+
+    - Add tests.
+
+    Fix checkbox handling: the change handler now follows the checked state of
+    the checkbox instead of toggling the cart state. Before, emptying the cart
+    triggered the change handler of each unchecked checkbox, which added the
+    item back to the cart. The checkbox kept the in-cart class and the action
+    buttons were set to has-items although the cart was empty.
+
+    Breaking change for JavaScript users: the default export is now the pattern
+    class. The jQuery plugin and the static `init($el)` method are gone.
+    `storage` is now an instance attribute instead of being shared on the
+    prototype. The pattern instance is not stored in `$el.data()` anymore.
+
+    Ref: Patternslib ADR 0009
+
+    Assisted-by: Claude Opus 5.5
+
+### Bug Fixes
+
+- **pat-shopping-cart:** Fix label state, disabled actions and removing unknown items. ([ddc535d](https://github.com/patternslib/pat-shopping-cart/commit/ddc535d48cd5c1a2f6e6d86efe84afac5cdf495e))
+
+    - Set the checked class only on the label of a checkbox which is in the
+      cart. Before, a typo ("lable") set it on every ancestor up to <html>.
+
+    - Disable the action buttons again after emptying the cart, as they are
+      disabled on initialization with an empty cart.
+
+    - Removing an item which is not in the cart does nothing. Before, it removed
+      the last item from the cart, or emptied the cart if it contained one item.
+
+    Assisted-by: Claude Opus 5.5
+
+### Maintenance
+
+- @patternslib/dev upgrade - ignore stats.json and stats.html. ([1d94058](https://github.com/patternslib/pat-shopping-cart/commit/1d94058483edeb5cb8a6c7f4d2c74a972d2a3a1c))
+- @patternslib/dev upgrade - remove build:stats script in favor of make stats.json. ([1869cc5](https://github.com/patternslib/pat-shopping-cart/commit/1869cc56b2ca640f34cd5b4ea0ae1c2e882f8ab7))
+- Update dependencies. ([65fb959](https://github.com/patternslib/pat-shopping-cart/commit/65fb959219bfb7e9007a35506115213591a22755))
+- Update pnpm. ([29667c2](https://github.com/patternslib/pat-shopping-cart/commit/29667c2868d1972f45f6375591d532083a6091b1))
+
 ## [3.0.1](https://github.com/patternslib/pat-shopping-cart/compare/3.0.0...3.0.1) (2026-11-06)
 
 ### Maintenance
